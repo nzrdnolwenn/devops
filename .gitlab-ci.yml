@@ -6,21 +6,31 @@
 # Note that environment variables can be set in several places
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- build
-- test
-- deploy
-- review
-- dast
-- staging
-- canary
-- production
-- incremental rollout 10%
-- incremental rollout 25%
-- incremental rollout 50%
-- incremental rollout 100%
-- performance
-- cleanup
-sast:
+  - test
+  - build
+
+test:
   stage: test
-include:
-- template: Auto-DevOps.gitlab-ci.yml
+  image: node:20
+  before_script:
+    - npm install
+  script:
+    - npm run test
+  cache:
+    key: node_modules
+    paths:
+      - node_modules
+
+build:
+  stage: build
+  image: docker:25.0
+  services:
+    - docker:25.0-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -t $DOCKER_IMAGE .
+  after_script:
+    - docker push $DOCKER_IMAGE
+  variables:
+    DOCKER_IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
