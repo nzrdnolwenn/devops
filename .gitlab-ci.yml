@@ -7,9 +7,20 @@
 # See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
   - hello
+  - my_stage
 
 hello_world_job:
   stage: hello
   script:
     - echo "Hello World"
+  only:
+    - main
 
+my_stage_job:
+  stage: my_stage
+  script:
+    - echo "--- Début de l'étape customisée ---"
+    - echo "Exécution de la tâche principale"
+    - echo "--- Fin de l'étape customisée ---"
+  only:
+    - main
